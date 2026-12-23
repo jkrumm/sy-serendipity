@@ -1,6 +1,9 @@
-# Content-hashed build output (JS, CSS, fonts) never changes under the same name.
+# Content-hashed build output (JS, CSS, fonts) keeps its name until its content changes.
+# No one-year lifetime: a rollout can briefly answer 404 for a hashed file the edge does not have
+# yet, and a year-long cache would make browsers keep that 404. Browsers use their copy at once
+# and revalidate behind the page, so speed stays the same.
 /_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=60, stale-while-revalidate=31536000
 
 # Activity loops are re-encoded under a new name if they ever change.
 /video/*
