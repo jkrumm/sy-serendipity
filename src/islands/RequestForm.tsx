@@ -50,6 +50,10 @@ function FieldErrors({ field, errors }: { field: string; errors: FieldError[] })
 
 const phoneCountries = defaultCountries.map(parseCountry)
 
+// The phone input reports the bare dial code before the visitor types a number.
+const isDialCodeOnly = (phone: string) =>
+  phoneCountries.some(({ dialCode }) => phone === `+${dialCode}`)
+
 function InternationalPhoneField({
   value,
   onChange,
@@ -382,10 +386,12 @@ export default function RequestForm() {
         <input
           type="hidden"
           name="departureDate"
-          value={range?.to?.toDateString() ?? ''}
+          value={duration > 0 ? (range?.to?.toDateString() ?? '') : ''}
           readOnly
         />
-        {phoneEnabled && <input type="hidden" name="phone" value={phone} readOnly />}
+        {phoneEnabled && (
+          <input type="hidden" name="phone" value={isDialCodeOnly(phone) ? '' : phone} readOnly />
+        )}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       </div>
       <p className={styles.consent}>{COPY.consent}</p>
