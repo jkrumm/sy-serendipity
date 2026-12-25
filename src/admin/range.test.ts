@@ -21,7 +21,7 @@ void test('delivered spam counts, undelivered spam is filtered, undelivered legi
     verdict,
     delivered,
   })
-  const rows = [range.endAt - 2000, range.previousEndAt].flatMap((at) => [
+  const rows = [range.endAt - 2000, range.previousEndAt - 2000].flatMap((at) => [
     row('delivered spam', at, 'spam', true),
     row('undelivered spam', at, 'spam', false),
     row('undelivered legit', at + 1000, 'legit', false),
