@@ -54,6 +54,9 @@ const phoneCountries = defaultCountries.map(parseCountry)
 const isDialCodeOnly = (phone: string) =>
   phoneCountries.some(({ dialCode }) => phone === `+${dialCode}`)
 
+// Numbers there keep their leading 0 after the dial code; everywhere else it is a trunk prefix.
+const keepsLeadingZero = new Set(['bj', 'cg', 'ci', 'it', 'sm', 'va'])
+
 function InternationalPhoneField({
   value,
   onChange,
@@ -63,11 +66,18 @@ function InternationalPhoneField({
   onChange: (phone: string) => void
   invalid: boolean
 }) {
-  const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } = usePhoneInput({
-    defaultCountry: 'gb',
-    value,
-    onChange: ({ phone }) => onChange(phone),
-  })
+  const { phone, inputValue, handlePhoneValueChange, inputRef, country, setCountry } =
+    usePhoneInput({
+      defaultCountry: 'gb',
+      value,
+      // Without it the mask cuts the last digit off a number typed with its national 0.
+      allowMaskOverflow: true,
+      onChange: (next) => onChange(next.phone),
+    })
+  // Only the sent value drops the 0: the input keeps what the guest typed.
+  const sent = keepsLeadingZero.has(country.iso2)
+    ? phone
+    : phone.replace(`+${country.dialCode}0`, `+${country.dialCode}`)
 
   return (
     <div className={styles.phoneFields}>
@@ -90,11 +100,25 @@ function InternationalPhoneField({
         type="tel"
         autoComplete="tel"
         value={inputValue}
-        onChange={handlePhoneValueChange}
+        onChange={(event) => {
+          // A "+" further in starts a number pasted or typed behind the prefilled dial code.
+          const plus = event.target.value.lastIndexOf('+')
+          if (plus > 0) event.target.value = event.target.value.slice(plus)
+          handlePhoneValueChange(event)
+        }}
+        onFocus={(event) => {
+          // Tab selects the whole field, so typing would replace the dial code. The frame
+          // runs after the browser's selection.
+          const input = event.currentTarget
+          requestAnimationFrame(() =>
+            input.setSelectionRange(input.value.length, input.value.length),
+          )
+        }}
         ref={inputRef}
         aria-invalid={invalid}
         aria-describedby={invalid ? 'phone-error' : undefined}
       />
+      <input type="hidden" name="phone" value={isDialCodeOnly(sent) ? '' : sent} readOnly />
     </div>
   )
 }
@@ -389,9 +413,6 @@ export default function RequestForm() {
           value={duration > 0 ? (range?.to?.toDateString() ?? '') : ''}
           readOnly
         />
-        {phoneEnabled && (
-          <input type="hidden" name="phone" value={isDialCodeOnly(phone) ? '' : phone} readOnly />
-        )}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       </div>
       <p className={styles.consent}>{COPY.consent}</p>
