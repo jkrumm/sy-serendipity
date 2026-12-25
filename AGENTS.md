@@ -113,8 +113,9 @@ Zero client JS, no dependencies, the chart is server-rendered SVG. Code: `src/pa
 - Env (schema in `astro.config.ts`, all secrets `optional` so `astro build` works without them,
   the pages then say "not set up yet"): `EMAIL_GATEWAY_READ_KEY`, `UMAMI_API_KEY`,
   `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `BRAND_ASSETS_URL` (shared Dropbox folder with the
-  broker asset package, linked in the footer; secret because the repo is public); public defaults
-  `UMAMI_URL`, `UMAMI_WEBSITE_ID` (and the existing `EMAIL_GATEWAY_URL`). Netlify: site environment variables, scope Functions.
+  broker asset package, linked in the footer; secret because the repo is public). Netlify: site
+  environment variables, scope Functions. The public `EMAIL_GATEWAY_URL` is read at build time;
+  the Umami address and website id come from `src/util/analytics.ts`.
 - Scoped keys: email-gateway `SY_SERENDIPITY_READ_KEY` (read-only, `GET /sy-serendipity/requests`)
   → `EMAIL_GATEWAY_READ_KEY`; Umami view-only user `sy-serendipity-viewer` → `UMAMI_API_KEY`.
   Secrets: 1Password `op://common/sy-serendipity-admin` and
@@ -133,7 +134,8 @@ Zero client JS, no dependencies, the chart is server-rendered SVG. Code: `src/pa
 ## Deploy
 
 Netlify, deployed by GitHub Actions on every push to `master` (`.github/workflows/deploy.yml`:
-check, lint, format, build, `netlify-cli deploy --prod --no-build`; repo secrets
+check, lint, format, build, `netlify-cli deploy --prod --no-build`, then
+`scripts/probe-deploy.sh` against production; repo secrets
 `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`). **A push to master is a production release** — validate
 first. There are no preview deploys. Netlify's own builds stay paused (the site still carries old
 Gatsby settings). The build needs no secrets: every `astro:env` secret is optional and Netlify

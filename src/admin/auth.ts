@@ -11,6 +11,11 @@ import {
 export const ADMIN_HEADERS = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
+  // Netlify applies public/_headers to files only, so the on-demand pages repeat its values.
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 } as const
 
 type AstroLike = {

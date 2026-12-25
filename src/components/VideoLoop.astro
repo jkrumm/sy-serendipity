@@ -69,7 +69,11 @@ const { src, poster, label, width, height, eager = false, class: className } = A
       loadSource(video);
       video.play().then(
         () => hidePlayButton(video),
-        () => showPlayButton(video),
+        (error: unknown) => {
+          // A pause() before playback started (scrolled away) is not blocked autoplay.
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+          showPlayButton(video);
+        },
       );
     }
 
@@ -97,7 +101,11 @@ const { src, poster, label, width, height, eager = false, class: className } = A
         ?.querySelector<HTMLButtonElement>('[data-loop-play]')
         ?.addEventListener('click', () => {
           loadSource(video);
-          video.play().then(() => hidePlayButton(video));
+          video.play().then(
+            () => hidePlayButton(video),
+            // The button stays visible for another try.
+            () => {},
+          );
         });
     });
 

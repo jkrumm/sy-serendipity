@@ -37,8 +37,8 @@ Env:
 - `.env` (see `.env.example`): `EMAIL_GATEWAY_URL` / `EMAIL_GATEWAY_SECRET_KEY` carry the request
   route under `astro dev`. In production `EMAIL_GATEWAY_SECRET_KEY` is a Netlify site environment
   variable (scope: Functions). The admin panel adds `EMAIL_GATEWAY_READ_KEY`, `UMAMI_API_KEY`,
-  `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (all optional for builds; Functions scope too), and
-  optionally `UMAMI_URL` / `UMAMI_WEBSITE_ID`.
+  `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (all optional for builds; Functions scope too).
+  `EMAIL_GATEWAY_URL` is read at build time, not from the site's runtime settings.
 - Analytics is self-hosted Umami: the tracker script in `src/components/Analytics.astro` (production
   builds only) and the event catalog in `src/util/analytics.ts`. No cookies, no env var.
 
@@ -46,7 +46,8 @@ Env:
 
 - **Production** — every push to `master` runs `.github/workflows/deploy.yml`: check, lint,
   format, build, then `netlify-cli deploy --prod --no-build` (repo secrets `NETLIFY_AUTH_TOKEN`,
-  `NETLIFY_SITE_ID`). Pull requests run the same checks without deploying.
+  `NETLIFY_SITE_ID`), then `scripts/probe-deploy.sh` checks that the home page, the request function
+  and the admin login answer. Pull requests run the same checks without deploying.
 - **Manual** — `bun run deploy` (needs `NETLIFY_AUTH_TOKEN` and `netlify link` once).
 - The domain sy-serendipity.org already points at Netlify (DNS at the registrar, www CNAME →
   sy-serendipity.netlify.app).

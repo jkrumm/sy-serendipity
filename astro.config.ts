@@ -7,8 +7,6 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, envField, fontProviders } from 'astro/config'
 
-import { ANALYTICS } from './src/util/analytics'
-
 const site = 'https://sy-serendipity.org'
 
 // PORT lets parallel worktrees run side by side (7734 is the main checkout, see the Caddyfile).
@@ -81,16 +79,6 @@ export default defineConfig({
       }),
       // Shared Dropbox folder with the broker asset package; a secret because the repo is public.
       BRAND_ASSETS_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      UMAMI_URL: envField.string({
-        context: 'server',
-        access: 'public',
-        default: ANALYTICS.origin,
-      }),
-      UMAMI_WEBSITE_ID: envField.string({
-        context: 'server',
-        access: 'public',
-        default: ANALYTICS.websiteId,
-      }),
     },
   },
   // The Fonts API emits @font-face, the preload and a metric-matched Arial fallback, so the swap

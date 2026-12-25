@@ -1,5 +1,5 @@
-import { UMAMI_API_KEY, UMAMI_URL, UMAMI_WEBSITE_ID } from 'astro:env/server'
-import type { AnalyticsEvent } from '@/util/analytics'
+import { UMAMI_API_KEY } from 'astro:env/server'
+import { ANALYTICS, type AnalyticsEvent } from '@/util/analytics'
 import { fetchJson, NotConfiguredError } from './http'
 import { TIMEZONE, type DateRange } from './range'
 
@@ -64,7 +64,7 @@ function cleanTotals(raw: Partial<Totals> | undefined): Totals {
 export async function getAnalytics(range: DateRange): Promise<AnalyticsOverview> {
   if (!UMAMI_API_KEY) throw new NotConfiguredError('UMAMI_API_KEY')
   const key = UMAMI_API_KEY
-  const base = `${UMAMI_URL}/api/websites/${UMAMI_WEBSITE_ID}`
+  const base = `${ANALYTICS.origin}/api/websites/${ANALYTICS.websiteId}`
   const period = { startAt: String(range.startAt), endAt: String(range.endAt) }
 
   const get = <T>(path: string, params: Record<string, string> = {}) => {

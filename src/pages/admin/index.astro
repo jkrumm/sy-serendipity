@@ -1,10 +1,5 @@
 ---
-import {
-  BRAND_ASSETS_URL,
-  EMAIL_GATEWAY_SECRET_KEY,
-  UMAMI_URL,
-  UMAMI_WEBSITE_ID,
-} from 'astro:env/server';
+import { BRAND_ASSETS_URL, EMAIL_GATEWAY_SECRET_KEY } from 'astro:env/server';
 import { applyAdminHeaders, requireAdmin } from '@/admin/auth';
 import AdminLayout from '@/admin/AdminLayout.astro';
 import BarList from '@/admin/BarList.astro';
@@ -35,6 +30,7 @@ import { NotConfiguredError } from '@/admin/http';
 import { bucketKey, parseRangeKey, rangeTabs, resolveRange } from '@/admin/range';
 import { getRequests } from '@/admin/requests';
 import { getAnalytics } from '@/admin/umami';
+import { ANALYTICS } from '@/util/analytics';
 
 export const prerender = false;
 
@@ -345,7 +341,7 @@ const unavailable = 'Not available right now';
     </div>
 
     <footer class={styles.footer}>
-      <a href={`${UMAMI_URL}/websites/${UMAMI_WEBSITE_ID}`}>
+      <a href={`${ANALYTICS.origin}/websites/${ANALYTICS.websiteId}`}>
         Detailed analytics, session recordings and heatmaps →
       </a>
       {BRAND_ASSETS_URL && (
