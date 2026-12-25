@@ -21,15 +21,15 @@ void test('delivered spam counts, undelivered spam is filtered, undelivered legi
     verdict,
     delivered,
   })
-  const rows = [range.endAt, range.previousEndAt].flatMap((at) => [
+  const rows = [range.endAt - 2000, range.previousEndAt].flatMap((at) => [
     row('delivered spam', at, 'spam', true),
     row('undelivered spam', at, 'spam', false),
-    row('undelivered legit', at, 'legit', false),
+    row('undelivered legit', at + 1000, 'legit', false),
   ])
   const split = splitRequests(range, rows)
   assert.deepEqual(
     split.requests.map((request) => request.id),
-    ['delivered spam', 'undelivered legit'],
+    ['undelivered legit', 'delivered spam'],
   )
   assert.deepEqual(
     split.filtered.map((request) => request.id),
