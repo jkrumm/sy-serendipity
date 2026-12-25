@@ -1,6 +1,7 @@
 import { EMAIL_GATEWAY_READ_KEY, EMAIL_GATEWAY_URL } from 'astro:env/server'
+import { splitRequests } from './genuine.ts'
 import { fetchJson, NotConfiguredError } from './http'
-import { periodOf, type DateRange } from './range'
+import type { DateRange } from './range'
 
 type Verdict = 'legit' | 'spam' | 'marketing'
 
@@ -46,21 +47,5 @@ export async function getRequests(range: DateRange): Promise<RequestsOverview> {
   const requests = Array.isArray(data.requests) ? data.requests : []
   const truncated = typeof data.total === 'number' && data.total > requests.length
 
-  const current: CharterRequest[] = []
-  const filtered: CharterRequest[] = []
-  let previousCount = 0
-  for (const request of requests) {
-    const period = periodOf(range, new Date(request.receivedAt).getTime())
-    if (period === 'previous' && request.verdict === 'legit') previousCount += 1
-    if (period !== 'current') continue
-    ;(request.verdict === 'legit' ? current : filtered).push(request)
-  }
-  const newestFirst = (a: CharterRequest, b: CharterRequest) =>
-    b.receivedAt.localeCompare(a.receivedAt)
-  return {
-    requests: current.sort(newestFirst),
-    filtered: filtered.sort(newestFirst),
-    truncated,
-    previousCount,
-  }
+  return { ...splitRequests(range, requests), truncated }
 }

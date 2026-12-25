@@ -125,6 +125,14 @@ const monthLongLabel = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 })
 
+/**
+ * The current period is still running, so the one before it is only as long as what has elapsed,
+ * as in Umami's own comparison.
+ */
+function previousStart(startAt: number, now: number): number {
+  return startAt - (now - startAt + 1)
+}
+
 export function resolveRange(key: RangeKey, now: number = Date.now()): DateRange {
   const meta = RANGE_META[key]
   const { y, m, d } = zonedParts(now)
@@ -148,7 +156,7 @@ export function resolveRange(key: RangeKey, now: number = Date.now()): DateRange
       unit,
       startAt,
       endAt: now,
-      previousStartAt: zonedMidnight(y, m, d - (2 * length - 1)),
+      previousStartAt: previousStart(startAt, now),
       previousEndAt: startAt - 1,
       buckets,
     }
@@ -171,7 +179,7 @@ export function resolveRange(key: RangeKey, now: number = Date.now()): DateRange
     unit,
     startAt,
     endAt: now,
-    previousStartAt: zonedMidnight(y, m - (2 * length - 1), 1),
+    previousStartAt: previousStart(startAt, now),
     previousEndAt: startAt - 1,
     buckets,
   }

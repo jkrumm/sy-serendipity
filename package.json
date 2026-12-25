@@ -16,6 +16,7 @@
     "build": "astro build",
     "preview": "bunx kill-port ${PORT:-7734} && astro preview --port ${PORT:-7734}",
     "check": "astro check",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "astro check",
     "lint": "oxlint --type-aware .",
     "format": "oxfmt --write .",

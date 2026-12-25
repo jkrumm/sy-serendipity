@@ -46,7 +46,8 @@ out; `hc read` shows whether the server is up). A different port goes in the com
 
 ## Validation
 
-`make check` (frozen install, `oxfmt --check`, `oxlint --type-aware`, `astro check`) plus
+`make check` (frozen install, `oxfmt --check`, `oxlint --type-aware`, `astro check`,
+`node --test` over `src/**/*.test.ts`, Node ≥ 22.18; tested modules stay free of `astro:env`) plus
 `bun run build`. Both must pass before a commit. `/check` covers them.
 
 ## Typography and copy (owner rules)
@@ -124,6 +125,9 @@ Zero client JS, no dependencies, the chart is server-rendered SVG. Code: `src/pa
 - Each upstream call has an 8 s timeout and the page renders with `Promise.allSettled`: if Umami
   or the gateway is down that block shows a notice, the rest still renders. Ranges are `?range=`
   `7d|30d|90d|12m` (default `30d`, Europe/Madrid days; 12m is monthly).
+- Request figures: delivered or `legit` counts, only an undelivered other verdict is filtered. Both
+  periods have equal length. email-gateway deletes requests after 180 days, so a range reaching
+  further back (12m) or a cut list shows the count alone, without rate or comparison.
 - `?demo=1` (with any `range`) renders the same page from deterministic fixtures in
   `src/admin/demo.ts` (DTO-identical to the live ones) under an "Example data" banner; an empty
   real period offers a link to it. Real renders collapse blocks without data (only the KPI tiles

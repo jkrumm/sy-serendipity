@@ -26,6 +26,7 @@ import {
   referrerLabel,
   relativeDelta,
 } from '@/admin/format';
+import { isComparable } from '@/admin/genuine';
 import { NotConfiguredError } from '@/admin/http';
 import { bucketKey, parseRangeKey, rangeTabs, resolveRange } from '@/admin/range';
 import { getRequests } from '@/admin/requests';
@@ -72,10 +73,16 @@ const failed = (items: unknown): string | null => (items ? null : UNAVAILABLE);
 
 const totals = analytics?.totals ?? null;
 const requestCount = requests?.requests.length ?? null;
+// False past the gateway's retention or its list limit: then no rate and no comparison.
+const comparable = requests ? isComparable(range, requests.truncated) : false;
 const rate =
-  totals && requestCount !== null ? percentOf(requestCount, totals.current.visitors) : null;
+  totals && requestCount !== null && comparable
+    ? percentOf(requestCount, totals.current.visitors)
+    : null;
 const previousRate =
-  totals && requests ? percentOf(requests.previousCount, totals.previous.visitors) : null;
+  totals && requests && comparable
+    ? percentOf(requests.previousCount, totals.previous.visitors)
+    : null;
 const avgVisit = totals
   ? averageVisitSeconds(totals.current.totaltime, totals.current.visits)
   : null;
@@ -182,7 +189,7 @@ const unavailable = 'Not available right now';
         label="Charter requests"
         value={requestCount !== null ? formatCount(requestCount) : '–'}
         delta={
-          requests && requestCount !== null
+          requests && requestCount !== null && comparable
             ? relativeDelta(requestCount, requests.previousCount)
             : null
         }
