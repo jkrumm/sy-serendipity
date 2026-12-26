@@ -12,9 +12,9 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "bunx kill-port ${PORT:-7734} && astro dev",
+    "dev": "astro dev",
     "build": "astro build",
-    "preview": "bunx kill-port ${PORT:-7734} && astro preview --port ${PORT:-7734}",
+    "preview": "astro preview --port ${PORT:-7734}",
     "check": "astro check",
     "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "astro check",

@@ -22,8 +22,8 @@ Start `wait` right after `run`: output printed before the wait began does not ma
 out; `hc read` shows whether the server is up). A different port goes in the command:
 `'PORT=7735 bun run dev'` and `localhost:7735`.
 
-- Port is **7734** by default, `strictPort`; `PORT=7735 bun run dev` moves it (the kill-port
-  in `dev`/`preview` follows). Parallel worktrees each take their own port and Caddy block:
+- Port is **7734** by default, `strictPort`: a taken port fails `dev` and `preview` and leaves its
+  holder running; `PORT=7735 bun run dev` moves it. Parallel worktrees each take their own port and Caddy block:
   `sy-serendipity-fable.test` → 7735, `sy-serendipity-codex.test` → 7736.
 - Doors: `https://sy-serendipity.test` (Caddy, this machine) and
   `https://sy-serendipity.mini.jkrumm.com` (tailnet, from the mini). `server.allowedHosts`
