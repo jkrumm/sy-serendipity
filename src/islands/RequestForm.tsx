@@ -7,6 +7,7 @@ import 'react-day-picker/style.css'
 import { defaultCountries, parseCountry, usePhoneInput } from 'react-international-phone'
 
 import { track } from '@/util/analytics'
+import { withDialCode } from '@/util/phone'
 import { REQUEST_COPY, REQUEST_FORM_COPY as COPY } from '@/content/request'
 import styles from '@/pages/request.module.scss'
 
@@ -103,7 +104,9 @@ function InternationalPhoneField({
         onChange={(event) => {
           // A "+" further in starts a number pasted or typed behind the prefilled dial code.
           const plus = event.target.value.lastIndexOf('+')
-          if (plus > 0) event.target.value = event.target.value.slice(plus)
+          const next = plus > 0 ? event.target.value.slice(plus) : event.target.value
+          const full = withDialCode(next, inputValue, country.dialCode)
+          if (full !== event.target.value) event.target.value = full
           handlePhoneValueChange(event)
         }}
         onFocus={(event) => {
